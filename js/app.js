@@ -1,0 +1,245 @@
+﻿(function () {
+  "use strict";
+
+  var CFG = window.SITE_CONFIG;
+  var I18N = window.I18N;
+  var langs = Object.keys(I18N);
+  var DEFAULT = "pl";
+  var lang = pickLang();
+  var activeFilter = "all";
+
+  /* ---------- helpers ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+  function tx(obj) { return (obj && (obj[lang] || obj.en || obj.pl)) || ""; }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function pickLang() {
+    var saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    if (saved && I18N[saved]) return saved;
+    var nav = (navigator.language || "pl").slice(0, 2).toLowerCase();
+    return I18N[nav] ? nav : DEFAULT;
+  }
+
+  /* zastępcza grafika: warstwy w kolorze hue */
+  function placeholder(hue) {
+    var layers = "";
+    for (var i = 0; i < 7; i++) {
+      var w = 120 - i * 10, x = (200 - w) / 2, y = 150 - i * 14;
+      layers += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="10" rx="5" fill="hsl(' + hue + ',85%,' + (38 + i * 4) + '%)"/>';
+    }
+    return '<svg viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect width="200" height="170" fill="hsl(' + hue + ',25%,12%)"/>' + layers + '</svg>';
+  }
+  function art(item, alt) {
+    if (item.image) return '<img src="' + esc(item.image) + '" alt="' + esc(alt) + '" loading="lazy">';
+    return placeholder(item.hue || 210);
+  }
+
+  /* ---------- statyczne teksty ---------- */
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = t(n.getAttribute("data-i18n")); });
+    var tt = $("#themeToggle");
+    if (tt) { tt.setAttribute("aria-label", t("theme.toggle")); tt.title = t("theme.toggle"); }
+    document.querySelectorAll("[data-i18n-html]").forEach(function (n) { n.innerHTML = t(n.getAttribute("data-i18n-html")); });
+  }
+
+  /* ---------- sekcje budowane z danych ---------- */
+  function renderServices() {
+    var items = [
+      ["print", "M4 18h16M6 14h12M8 10h8M10 6h4"],
+      ["proto", "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"],
+      ["model", "M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"],
+      ["own", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"]
+    ];
+    var g = $("#servicesGrid"); g.innerHTML = "";
+    items.forEach(function (it) {
+      var c = el("article", "card",
+        '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + it[1] + '"/></svg>' +
+        "<h3>" + esc(t("service." + it[0] + ".t")) + "</h3><p>" + esc(t("service." + it[0] + ".d")) + "</p>");
+      g.appendChild(c);
+    });
+  }
+
+  function renderFilters() {
+    var cats = ["all"];
+    window.PROJECTS.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+    var box = $("#filters"); box.innerHTML = "";
+    cats.forEach(function (c) {
+      var b = el("button", "chip" + (c === activeFilter ? " active" : ""),
+        esc(c === "all" ? t("filter.all") : t("cat." + c)));
+      b.type = "button";
+      b.setAttribute("aria-pressed", c === activeFilter);
+      b.onclick = function () { activeFilter = c; renderFilters(); renderProjects(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderProjects() {
+    var g = $("#projectsGrid"); g.innerHTML = "";
+    window.PROJECTS.filter(function (p) { return activeFilter === "all" || p.category === activeFilter; })
+      .forEach(function (p) {
+        var c = el("button", "tile",
+          '<div class="tile-art">' + art(p, tx(p.title)) + "</div>" +
+          '<div class="tile-body"><span class="tag">' + esc(t("cat." + p.category)) + "</span>" +
+          "<h3>" + esc(tx(p.title)) + "</h3></div>");
+        c.type = "button";
+        c.onclick = function () { openModal(p); };
+        g.appendChild(c);
+      });
+  }
+
+  function renderProducts() {
+    var g = $("#productsGrid"); g.innerHTML = "";
+    window.PRODUCTS.forEach(function (p) {
+      var links = p.links.map(function (l) {
+        return l.url
+          ? '<a class="btn btn-small" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("shop.buy")) + " " + esc(l.platform) + "</a>"
+          : '<span class="btn btn-small btn-disabled" aria-disabled="true">' + esc(l.platform) + " · " + esc(t("shop.soon")) + "</span>";
+      }).join("");
+      var c = el("article", "tile product",
+        '<div class="tile-art">' + art(p, tx(p.title)) + "</div>" +
+        '<div class="tile-body"><h3>' + esc(tx(p.title)) + '</h3><p class="price">' + esc(p.price) + '</p><div class="buy">' + links + "</div></div>");
+      g.appendChild(c);
+    });
+  }
+
+  function renderSteps() {
+    var o = $("#stepsList"); o.innerHTML = "";
+    for (var i = 1; i <= 4; i++) {
+      o.appendChild(el("li", "", "<h3>" + esc(t("step" + i + ".t")) + "</h3><p>" + esc(t("step" + i + ".d")) + "</p>"));
+    }
+  }
+
+  function renderFacts() {
+    var u = $("#factsList"); u.innerHTML = "";
+    for (var i = 1; i <= 4; i++) u.appendChild(el("li", "", esc(t("fact." + i))));
+  }
+
+  function renderSocial() {
+    var names = { instagram: "Instagram", facebook: "Facebook", allegro: "Allegro", olx: "OLX", vinted: "Vinted", github: "GitHub" };
+    var box = $("#socialLinks"); box.innerHTML = "";
+    Object.keys(CFG.social).forEach(function (k) {
+      if (!CFG.social[k]) return;
+      var a = el("a", "", names[k]);
+      a.href = CFG.social[k]; a.target = "_blank"; a.rel = "noopener noreferrer";
+      box.appendChild(a);
+    });
+  }
+
+  function renderLang() {
+    var box = $("#lang"); box.innerHTML = "";
+    langs.forEach(function (l) {
+      var b = el("button", l === lang ? "active" : "", esc(I18N[l]._name));
+      b.type = "button";
+      b.onclick = function () { setLang(l); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- modal ---------- */
+  var modal = $("#modal"), lastFocus = null;
+  function openModal(p) {
+    lastFocus = document.activeElement;
+    $("#modalArt").innerHTML = art(p, tx(p.title));
+    $("#modalTitle").textContent = tx(p.title);
+    $("#modalDesc").textContent = tx(p.desc);
+    $("#modalSpecs").innerHTML =
+      "<li><span>" + esc(t("spec.material")) + "</span>" + esc(p.material) + "</li>" +
+      "<li><span>" + esc(t("spec.time")) + "</span>" + esc(p.time) + "</li>" +
+      "<li><span>" + esc(t("spec.use")) + "</span>" + esc(tx(p.use)) + "</li>";
+    modal.hidden = false;
+    document.body.classList.add("no-scroll");
+    $("#modalClose").focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove("no-scroll");
+    if (lastFocus) lastFocus.focus();
+  }
+  $("#modalClose").onclick = closeModal;
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+
+  /* ---------- menu mobilne ---------- */
+  var toggle = $("#menuToggle"), nav = $("#nav");
+  toggle.onclick = function () {
+    var open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open);
+  };
+  nav.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
+  });
+
+  /* ---------- motyw jasny/ciemny ---------- */
+  var root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+  function resolvedTheme() {
+    var s = root.getAttribute("data-theme");
+    return s || (mq.matches ? "dark" : "light");
+  }
+  function syncTheme() { root.setAttribute("data-resolved", resolvedTheme()); }
+  $("#themeToggle").onclick = function () {
+    var next = resolvedTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncTheme();
+  };
+  /* dopóki użytkownik nie wybrał ręcznie, śledzimy zmiany ustawienia systemu */
+  (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(syncTheme);
+
+  /* ---------- formularz ---------- */
+  var form = $("#quoteForm"), status = $("#formStatus");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    status.className = "form-status";
+    var d = new FormData(form);
+    if (d.get("botcheck")) return;
+    var ok = String(d.get("name")).trim() && /^\S+@\S+\.\S+$/.test(String(d.get("email")).trim()) && String(d.get("message")).trim();
+    if (!ok) { status.textContent = t("quote.err"); status.classList.add("error"); return; }
+
+    var body =
+      "Imię/Name: " + d.get("name") + "\nE-mail: " + d.get("email") +
+      "\nLink: " + (d.get("link") || "-") + "\nMateriał/Material: " + d.get("material") +
+      "\nIlość/Qty: " + d.get("qty") + "\n\n" + d.get("message");
+
+    if (CFG.formAction) {
+      fetch(CFG.formAction, { method: "POST", headers: { Accept: "application/json" }, body: d })
+        .then(function (r) {
+          if (!r.ok) throw new Error();
+          status.textContent = t("quote.ok"); status.classList.add("ok"); form.reset();
+        })
+        .catch(function () { status.textContent = t("quote.fail") + CFG.email; status.classList.add("error"); });
+    } else {
+      location.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Wycena / Quote – Narothe 3D Labs") +
+        "&body=" + encodeURIComponent(body);
+      status.textContent = t("quote.mailto") + CFG.email; status.classList.add("ok");
+    }
+  });
+
+  /* ---------- start ---------- */
+  function renderAll() {
+    applyStatic(); renderLang(); renderServices(); renderFilters();
+    renderProjects(); renderProducts(); renderSteps(); renderFacts(); renderSocial();
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("lang", l); } catch (e) {}
+    renderAll();
+    if (!modal.hidden) closeModal();
+  }
+  $("#year").textContent = new Date().getFullYear();
+  renderAll();
+})();
+
