@@ -41,7 +41,45 @@ window.PROJECTS = [
     title: { pl: "Zaślepka mocowania prowadnicy rolety", en: "Roller shutter guide bracket cover" },
     desc:  { pl: "Zaślepka na mocowanie prowadnic rolet zewnętrznych. Zakrywa śruby i uchwyt, dzięki czemu montaż wygląda czysto i estetycznie. Składa się z dwóch dopasowanych części.",
              en: "A cover for the mounting bracket of external roller shutter guides. It hides the screws and the bracket for a clean, neat finish. Made of two fitted parts." },
+    material: "PETG",
     use: { pl: "Rolety zewnętrzne", en: "External roller shutters" }
+  },
+  {
+    id: "lamp-ring",
+    category: "functional",
+    image: "images/pierscien-lampy/zlozenie-1.webp",
+    gallery: [
+      "images/pierscien-lampy/zlozenie-2.webp",
+      "images/pierscien-lampy/zlozenie-3.webp",
+      "images/pierscien-lampy/czesc-1.webp",
+      "images/pierscien-lampy/czesc-2.webp",
+      "images/pierscien-lampy/zdjecie.webp"          // zdjęcie gotowego wydruku
+    ],
+    video: "images/pierscien-lampy/obrot.mp4",
+    title: { pl: "Pierścień dystansowy pod lampę", en: "Lamp spacer ring" },
+    desc:  { pl: "Pierścień montowany pod podstawą lampy, dopasowany do jej średnicy. Składa się z dwóch połówek, boczne otwory pozwalają skręcić je ze sobą śrubami, a całość wygląda jak element oprawy.",
+             en: "A ring fitted under the lamp base, matched to its diameter. Made of two halves that screw together through side holes, it looks like part of the fixture." },
+    material: "PETG",
+    use: { pl: "Oświetlenie", en: "Lighting" }
+  },
+  {
+    id: "tripod-part",
+    category: "functional",
+    image: "images/czesc-statywu/render-1.webp",
+    gallery: [
+      "images/czesc-statywu/render-2.webp",
+      "images/czesc-statywu/render-3.webp",
+      { src: "images/czesc-statywu/porownanie.webp", label: { pl: "Wydruk i pęknięty oryginał", en: "Print and broken original" } },
+      { src: "images/czesc-statywu/wkladka.webp", label: { pl: "Z metalową wkładką", en: "With the metal insert" } },
+      { src: "images/czesc-statywu/zamontowana-1.webp", label: { pl: "Zamontowana", en: "Installed" } },
+      { src: "images/czesc-statywu/zamontowana-2.webp", label: { pl: "Zamontowana", en: "Installed" } }
+    ],
+    video: "images/czesc-statywu/obrot.mp4",
+    title: { pl: "Zamiennik części głowicy statywu", en: "Replacement tripod head part" },
+    desc:  { pl: "Dorobiona część głowicy statywu w miejsce pękniętego oryginału. Mieści metalową wkładkę i pasuje do pozostałych elementów, więc statyw służy dalej zamiast trafić do kosza.",
+             en: "A remade tripod head part replacing the cracked original. It holds the metal insert and fits the remaining components, so the tripod stays in use instead of being thrown away." },
+    material: "PETG",
+    use: { pl: "Statyw fotograficzny", en: "Camera tripod" }
   },
   {
     id: "p1",
