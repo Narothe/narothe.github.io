@@ -153,18 +153,65 @@
   var modal = $("#modal"), lastFocus = null;
   function openModal(p) {
     lastFocus = document.activeElement;
-    $("#modalArt").innerHTML = art(p, tx(p.title));
+    renderMedia(p);
     $("#modalTitle").textContent = tx(p.title);
     $("#modalDesc").textContent = tx(p.desc);
-    $("#modalSpecs").innerHTML =
-      "<li><span>" + esc(t("spec.material")) + "</span>" + esc(p.material) + "</li>" +
-      "<li><span>" + esc(t("spec.time")) + "</span>" + esc(p.time) + "</li>" +
-      "<li><span>" + esc(t("spec.use")) + "</span>" + esc(tx(p.use)) + "</li>";
+    $("#modalSpecs").innerHTML = [
+      ["spec.material", p.material], ["spec.time", p.time], ["spec.use", tx(p.use)]
+    ].filter(function (s) { return s[1]; })
+      .map(function (s) { return "<li><span>" + esc(t(s[0])) + "</span>" + esc(s[1]) + "</li>"; })
+      .join("");
     modal.hidden = false;
     document.body.classList.add("no-scroll");
     $("#modalClose").focus();
   }
+  /* duży podgląd (animacja lub zdjęcie) + miniatury, gdy projekt ma ich więcej */
+  function renderMedia(p) {
+    var box = $("#modalArt"), title = tx(p.title);
+    var items = [];
+    if (p.video) items.push({ video: p.video, thumb: p.image });
+    if (p.image) items.push({ src: p.image, thumb: p.image });
+    /* element galerii: "ścieżka" albo { src: "ścieżka", label: { pl: "...", en: "..." } } */
+    (p.gallery || []).forEach(function (g) {
+      var src = g.src || g;
+      items.push({ src: src, thumb: src, label: tx(g.label) });
+    });
+    if (!items.length) { box.innerHTML = placeholder(p.hue || 210); return; }
+
+    box.innerHTML = "";
+    var stage = el("div", "stage"), strip = el("div", "thumbs");
+    box.appendChild(stage);
+    function show(i) {
+      var m = items[i];
+      if (m.video) {
+        var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        stage.innerHTML = '<video src="' + esc(m.video) + '" poster="' + esc(m.thumb) + '" loop muted playsinline' +
+          (still ? " controls" : " autoplay") + ' aria-label="' + esc(title) + '"></video>';
+        var v = stage.firstChild;
+        v.muted = true;
+        /* bez paska odtwarzacza, żeby nie zasłaniał osi i podpisu; kliknięcie = pauza / start */
+        if (!still) v.onclick = function () { if (v.paused) v.play(); else v.pause(); };
+      } else {
+        stage.innerHTML = '<img src="' + esc(m.src) + '" alt="' + esc(m.label ? title + " – " + m.label : title) + '">' +
+          (m.label ? '<span class="badge">' + esc(m.label) + "</span>" : "");
+      }
+      Array.prototype.forEach.call(strip.children, function (b, n) { b.setAttribute("aria-pressed", n === i); });
+    }
+    if (items.length > 1) {
+      items.forEach(function (m, i) {
+        var b = el("button", "thumb" + (m.video ? " is-video" : ""), '<img src="' + esc(m.thumb) + '" alt="">');
+        b.type = "button";
+        b.setAttribute("aria-label", title + " " + (i + 1) + "/" + items.length + (m.label ? " – " + m.label : ""));
+        if (m.label) b.title = m.label;
+        b.onclick = function () { show(i); };
+        strip.appendChild(b);
+      });
+      box.appendChild(strip);
+    }
+    show(0);
+  }
   function closeModal() {
+    $("#modalArt").innerHTML = "";      /* zatrzymuje odtwarzanie filmu */
     modal.hidden = true;
     document.body.classList.remove("no-scroll");
     if (lastFocus) lastFocus.focus();

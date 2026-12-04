@@ -3,10 +3,46 @@
    Aby dodać projekt/produkt – skopiuj blok { ... }, zmień dane.
    Zdjęcie: wrzuć plik do folderu images/ i wpisz  image: "images/nazwa.jpg"
    Bez zdjęcia pokaże się zastępcza grafika w kolorze "hue".
+   Opcjonalnie: gallery: ["images/a.webp", ...] oraz video: "images/obrot.mp4".
+   Nigdy nie wrzucaj tu plików STL / STEP / 3MF – strona jest publiczna.
    Teksty podajesz w językach: pl, en (it dodasz później).
    ============================================================ */
 
 window.PROJECTS = [
+  {
+    id: "lamp-holder",
+    category: "functional",
+    image: "images/lampa/zlozenie-1.webp",          // miniatura na kafelku
+    gallery: [                                       // dodatkowe widoki w oknie projektu
+      "images/lampa/zlozenie-2.webp",
+      "images/lampa/plyta.webp",
+      "images/lampa/pierscien.webp",
+      "images/lampa/zdjecie.webp"                    // zdjęcie gotowego wydruku
+    ],
+    video: "images/lampa/obrot.mp4",
+    title: { pl: "Uchwyt lampy pod półkę", en: "Under-shelf lamp holder" },
+    desc:  { pl: "Uchwyt lampy bateryjnej pod półkę. Mocowanie na bagnet pozwala szybko wyjąć lampę i wymienić baterie, wkręt zabezpiecza ją przed wypadnięciem, a zwarta, solidna obudowa wygląda estetycznie.",
+             en: "An under-shelf holder for a battery lamp. The bayonet mount lets you remove the lamp and change batteries quickly, a screw keeps it from dropping out, and the compact, sturdy housing looks neat." },
+    material: "PETG",
+    use: { pl: "Oświetlenie stanowiska druku", en: "Print station lighting" }
+  },
+  {
+    id: "shutter-cap",
+    category: "functional",
+    image: "images/zaslepka-rolety/zlozenie-1.webp",
+    gallery: [
+      "images/zaslepka-rolety/zlozenie-2.webp",
+      "images/zaslepka-rolety/czesc-1.webp",
+      "images/zaslepka-rolety/czesc-2.webp",
+      { src: "images/zaslepka-rolety/przed.webp", label: { pl: "Przed", en: "Before" } },
+      { src: "images/zaslepka-rolety/po.webp", label: { pl: "Po", en: "After" } }
+    ],
+    video: "images/zaslepka-rolety/obrot.mp4",
+    title: { pl: "Zaślepka mocowania prowadnicy rolety", en: "Roller shutter guide bracket cover" },
+    desc:  { pl: "Zaślepka na mocowanie prowadnic rolet zewnętrznych. Zakrywa śruby i uchwyt, dzięki czemu montaż wygląda czysto i estetycznie. Składa się z dwóch dopasowanych części.",
+             en: "A cover for the mounting bracket of external roller shutter guides. It hides the screws and the bracket for a clean, neat finish. Made of two fitted parts." },
+    use: { pl: "Rolety zewnętrzne", en: "External roller shutters" }
+  },
   {
     id: "p1",
     category: "functional",
@@ -39,17 +75,6 @@ window.PROJECTS = [
              en: "Tell the story of a project you're developing – inspiration, versions, improvements." },
     material: "PLA", time: "9 h",
     use: { pl: "Kolekcja", en: "Collection" }
-  },
-  {
-    id: "p4",
-    category: "decor",
-    hue: 250,
-    image: "",
-    title: { pl: "Lampka warstwowa (przykład)", en: "Layered lamp (example)" },
-    desc:  { pl: "Dekoracja, w której widoczne warstwy tworzą efekt wizualny.",
-             en: "A decoration where the visible layers create the visual effect." },
-    material: "PLA", time: "12 h",
-    use: { pl: "Dekoracja", en: "Decoration" }
   }
 ];
 

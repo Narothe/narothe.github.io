@@ -238,6 +238,18 @@ p { margin: 0 0 1em; }
   width: min(900px, 100%); max-height: 92vh; overflow: auto; display: grid; grid-template-columns: 1.1fr 1fr; }
 .modal-art { background: var(--art-bg); min-height: 260px; }
 .modal-art img, .modal-art svg { width: 100%; height: 100%; object-fit: cover; }
+.modal-art .stage { position: relative; aspect-ratio: 4 / 3; }
+.modal-art .badge { position: absolute; top: .7rem; left: .7rem; padding: .2rem .8rem; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .85rem; }
+.modal-art .stage img, .modal-art .stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.modal-art .stage video { cursor: pointer; }
+.thumbs { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem; }
+.thumb { position: relative; width: 68px; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; cursor: pointer;
+  background: none; border: 2px solid transparent; border-radius: 8px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb[aria-pressed="true"] { border-color: var(--accent); }
+.thumb.is-video::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; background: rgba(0, 0, 0, .4); font-size: .9rem; }
 .modal-body { padding: 1.8rem; }
 .modal-close { position: absolute; top: .5rem; right: .7rem; z-index: 2; background: rgba(0,0,0,.5); color: #fff; border: 0;
   font-size: 1.8rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
