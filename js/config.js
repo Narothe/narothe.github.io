@@ -1,5 +1,5 @@
 /* ============================================================
-   USTAWIENIA STRONY – tu zmieniasz dane kontaktowe i linki
+   USTAWIENIA STRONY - tu zmieniasz dane kontaktowe i linki
    ============================================================ */
 window.SITE_CONFIG = {
   // Adres e-mail, na który przychodzą zapytania o wycenę.

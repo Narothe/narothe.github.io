@@ -1,10 +1,12 @@
 ﻿/* ============================================================
    TREŚCI: PROJEKTY I PRODUKTY
-   Aby dodać projekt/produkt – skopiuj blok { ... }, zmień dane.
+   Aby dodać projekt/produkt - skopiuj blok { ... }, zmień dane.
    Zdjęcie: wrzuć plik do folderu images/ i wpisz  image: "images/nazwa.jpg"
    Bez zdjęcia pokaże się zastępcza grafika w kolorze "hue".
    Opcjonalnie: gallery: ["images/a.webp", ...] oraz video: "images/obrot.mp4".
-   Nigdy nie wrzucaj tu plików STL / STEP / 3MF – strona jest publiczna.
+   Wersja jasna (pokazuje się w jasnym motywie): zamiast "ścieżki" wpisz
+   { src: "images/a.webp", light: "images/a-jasny.webp" } - dotyczy image, video i elementów gallery.
+   Nigdy nie wrzucaj tu plików STL / STEP / 3MF - strona jest publiczna.
    Teksty podajesz w językach: pl, en (it dodasz później).
    ============================================================ */
 
@@ -12,14 +14,14 @@ window.PROJECTS = [
   {
     id: "lamp-holder",
     category: "functional",
-    image: "images/lampa/zlozenie-1.webp",          // miniatura na kafelku
+    image: { src: "images/lampa/zlozenie-1.webp", light: "images/lampa/zlozenie-1-jasny.webp" },   // miniatura na kafelku
     gallery: [                                       // dodatkowe widoki w oknie projektu
-      "images/lampa/zlozenie-2.webp",
-      "images/lampa/plyta.webp",
-      "images/lampa/pierscien.webp",
+      { src: "images/lampa/zlozenie-2.webp", light: "images/lampa/zlozenie-2-jasny.webp" },
+      { src: "images/lampa/plyta.webp", light: "images/lampa/plyta-jasny.webp" },
+      { src: "images/lampa/pierscien.webp", light: "images/lampa/pierscien-jasny.webp" },
       "images/lampa/zdjecie.webp"                    // zdjęcie gotowego wydruku
     ],
-    video: "images/lampa/obrot.mp4",
+    video: { src: "images/lampa/obrot.mp4", light: "images/lampa/obrot-jasny.mp4" },
     title: { pl: "Uchwyt lampy pod półkę", en: "Under-shelf lamp holder" },
     desc:  { pl: "Uchwyt lampy bateryjnej pod półkę. Mocowanie na bagnet pozwala szybko wyjąć lampę i wymienić baterie, wkręt zabezpiecza ją przed wypadnięciem, a zwarta, solidna obudowa wygląda estetycznie.",
              en: "An under-shelf holder for a battery lamp. The bayonet mount lets you remove the lamp and change batteries quickly, a screw keeps it from dropping out, and the compact, sturdy housing looks neat." },
@@ -82,37 +84,40 @@ window.PROJECTS = [
     use: { pl: "Statyw fotograficzny", en: "Camera tripod" }
   },
   {
-    id: "p1",
+    id: "wall-collar",
     category: "functional",
-    hue: 210,
-    image: "",
-    title: { pl: "Uchwyt na słuchawki (przykład)", en: "Headphone holder (example)" },
-    desc:  { pl: "Przykładowy projekt – podmień na własny. Opisz problem, który rozwiązuje.",
-             en: "Sample project – replace with your own. Describe the problem it solves." },
-    material: "PETG", time: "4 h",
-    use: { pl: "Biurko", en: "Desk" }
+    image: "images/rozeta-sciana/zlozenie-1.webp",
+    gallery: [
+      "images/rozeta-sciana/zlozenie-2.webp",
+      "images/rozeta-sciana/czesc.webp",
+      "images/rozeta-sciana/kolek.webp",
+      { src: "images/rozeta-sciana/zamontowana-1.webp", label: { pl: "Zamontowana", en: "Installed" } },
+      { src: "images/rozeta-sciana/zamontowana-2.webp", label: { pl: "Zamontowana", en: "Installed" } }
+    ],
+    video: "images/rozeta-sciana/obrot.mp4",
+    title: { pl: "Rozeta maskująca przejście rury przez ścianę", en: "Wall collar for a pipe passing through a wall" },
+    desc:  { pl: "Biała rozeta zakrywająca nierówny otwór wokół rury wyprowadzonej przez elewację. Składa się z kilku części łączonych kołkiem oraz śrubami M3, więc można ją założyć bez zdejmowania rury.",
+             en: "A white collar that covers the rough opening around a pipe leading through a facade. Made of several parts joined with a pin and M3 screws, it can be fitted without removing the pipe." },
+    material: "PETG",
+    use: { pl: "Elewacja, instalacje", en: "Facade, installations" }
   },
   {
-    id: "p2",
-    category: "prototype",
-    hue: 190,
-    image: "",
-    title: { pl: "Obudowa prototypu (przykład)", en: "Prototype enclosure (example)" },
-    desc:  { pl: "Obudowa pod płytkę elektroniczną, kilka iteracji w ciągu jednego dnia.",
-             en: "Enclosure for an electronics board, several iterations in a single day." },
-    material: "PLA", time: "6 h",
-    use: { pl: "Elektronika", en: "Electronics" }
-  },
-  {
-    id: "p3",
-    category: "own",
-    hue: 230,
-    image: "",
-    title: { pl: "Mój autorski model (przykład)", en: "My original model (example)" },
-    desc:  { pl: "Opowiedz o projekcie, który rozwijasz – inspiracja, wersje, ulepszenia.",
-             en: "Tell the story of a project you're developing – inspiration, versions, improvements." },
-    material: "PLA", time: "9 h",
-    use: { pl: "Kolekcja", en: "Collection" }
+    id: "camera-bracket",
+    category: "functional",
+    image: "images/uchwyt-kamery/render-1.webp",
+    gallery: [
+      "images/uchwyt-kamery/render-2.webp",
+      "images/uchwyt-kamery/render-3.webp",
+      { src: "images/uchwyt-kamery/z-kamera.webp", label: { pl: "Z kamerą", en: "With the camera" } },
+      { src: "images/uchwyt-kamery/zamontowany.webp", label: { pl: "Zamontowany w klapie", en: "Fitted in the tailgate" } },
+      { src: "images/uchwyt-kamery/kamera-na-miejscu.webp", label: { pl: "Kamera na miejscu", en: "Camera in place" } }
+    ],
+    video: "images/uchwyt-kamery/obrot.mp4",
+    title: { pl: "Uchwyt kamery cofania - Hyundai Tucson 2023", en: "Reversing camera bracket - Hyundai Tucson 2023" },
+    desc:  { pl: "Część do Hyundaia Tucson 2023. Kupiony zamiennik kamery cofania miał inne punkty montażowe niż oryginał, więc uchwyt trzeba było dostosować. Kamerę przykręca się do niego wkrętami, a całość do plastikowej ramki w listwie klapy bagażnika, dzięki czemu obiektyw trzyma się stabilnie w swoim miejscu.",
+             en: "A part for the 2023 Hyundai Tucson. The replacement reversing camera that was bought had different mounting points than the original, so the bracket had to be adapted. The camera screws onto it and the whole assembly screws to the plastic frame in the tailgate trim, keeping the lens stable in its place." },
+    material: "PETG",
+    use: { pl: "Motoryzacja", en: "Automotive" }
   }
 ];
 
@@ -120,28 +125,63 @@ window.PROJECTS = [
    url: pusty = pokazuje "Wkrótce", wypełniony = przycisk "Kup na ..." */
 window.PRODUCTS = [
   {
-    id: "s1", hue: 210, image: "",
-    title: { pl: "Produkt przykładowy 1", en: "Sample product 1" },
-    price: "49 zł",
+    id: "snowflakes-4",
+    image: "images/sniezynki/4-glowne.webp",
+    gallery: [
+      "images/sniezynki/4-warstwy.webp",
+      "images/sniezynki/4-pudelko.webp",
+      { src: "images/sniezynki/style-1-4.webp", label: { pl: "Style 1-4", en: "Styles 1-4" } },
+      { src: "images/sniezynki/style-5-8.webp", label: { pl: "Style 5-8", en: "Styles 5-8" } },
+      { src: "images/sniezynki/wizualizacja-ai.webp", label: { pl: "Wizualizacja AI", en: "AI visualisation" } }
+    ],
+    title: { pl: "Śnieżynki z imieniem - 4 szt.", en: "Personalised snowflakes - set of 4" },
+    desc:  { pl: "Ażurowe, białe śnieżynki o średnicy ok. 8 cm, każda z wybranym imieniem. Imię jest wypukłe, a każda ozdoba ma sznurek do zawieszenia. Do wyboru 8 stylów oraz kolory imienia i sznurka. Zestaw przychodzi w sztywnym pudełku.",
+             en: "Openwork white snowflakes about 8 cm across, each with a name of your choice. The raised name sits in the centre and every ornament comes with a hanging cord. Choose from 8 styles and from name and cord colours. Delivered in a rigid storage box." },
+    price: "15 zł",
+    material: "PLA",
+    use: { pl: "Ozdoba choinkowa, prezent", en: "Christmas tree ornament, gift" },
     links: [
-      { platform: "Allegro Lokalnie", url: "" },
-      { platform: "OLX", url: "" }
+      { platform: "Allegro Lokalnie", url: "https://allegrolokalnie.pl/oferta/sniezynki-ozdoby-choinkowe-3d-z-imieniem-4-szt" }
     ]
   },
   {
-    id: "s2", hue: 190, image: "",
-    title: { pl: "Produkt przykładowy 2", en: "Sample product 2" },
-    price: "29 zł",
+    id: "snowflakes-6",
+    image: "images/sniezynki/6-glowne.webp",
+    gallery: [
+      "images/sniezynki/6-warstwy.webp",
+      "images/sniezynki/6-pudelko.webp",
+      { src: "images/sniezynki/style-1-4.webp", label: { pl: "Style 1-4", en: "Styles 1-4" } },
+      { src: "images/sniezynki/style-5-8.webp", label: { pl: "Style 5-8", en: "Styles 5-8" } },
+      { src: "images/sniezynki/wizualizacja-ai.webp", label: { pl: "Wizualizacja AI", en: "AI visualisation" } }
+    ],
+    title: { pl: "Śnieżynki z imieniem - 6 szt.", en: "Personalised snowflakes - set of 6" },
+    desc:  { pl: "Ażurowe, białe śnieżynki o średnicy ok. 8 cm, każda z wybranym imieniem. Imię jest wypukłe, a każda ozdoba ma sznurek do zawieszenia. Do wyboru 8 stylów oraz kolory imienia i sznurka. Zestaw przychodzi w sztywnym pudełku.",
+             en: "Openwork white snowflakes about 8 cm across, each with a name of your choice. The raised name sits in the centre and every ornament comes with a hanging cord. Choose from 8 styles and from name and cord colours. Delivered in a rigid storage box." },
+    price: "21 zł",
+    material: "PLA",
+    use: { pl: "Ozdoba choinkowa, prezent", en: "Christmas tree ornament, gift" },
     links: [
-      { platform: "Vinted", url: "" }
+      { platform: "Allegro Lokalnie", url: "https://allegrolokalnie.pl/oferta/sniezynki-ozdoby-choinkowe-3d-z-imieniem-6-szt" }
     ]
   },
   {
-    id: "s3", hue: 230, image: "",
-    title: { pl: "Produkt przykładowy 3", en: "Sample product 3" },
-    price: "79 zł",
+    id: "snowflakes-8",
+    image: "images/sniezynki/8-glowne.webp",
+    gallery: [
+      "images/sniezynki/8-warstwy.webp",
+      "images/sniezynki/8-pudelko.webp",
+      { src: "images/sniezynki/style-1-4.webp", label: { pl: "Style 1-4", en: "Styles 1-4" } },
+      { src: "images/sniezynki/style-5-8.webp", label: { pl: "Style 5-8", en: "Styles 5-8" } },
+      { src: "images/sniezynki/wizualizacja-ai.webp", label: { pl: "Wizualizacja AI", en: "AI visualisation" } }
+    ],
+    title: { pl: "Śnieżynki z imieniem - 8 szt.", en: "Personalised snowflakes - set of 8" },
+    desc:  { pl: "Ażurowe, białe śnieżynki o średnicy ok. 8 cm, każda z wybranym imieniem. Imię jest wypukłe, a każda ozdoba ma sznurek do zawieszenia. Do wyboru 8 stylów oraz kolory imienia i sznurka. Zestaw przychodzi w sztywnym pudełku.",
+             en: "Openwork white snowflakes about 8 cm across, each with a name of your choice. The raised name sits in the centre and every ornament comes with a hanging cord. Choose from 8 styles and from name and cord colours. Delivered in a rigid storage box." },
+    price: "27 zł",
+    material: "PLA",
+    use: { pl: "Ozdoba choinkowa, prezent", en: "Christmas tree ornament, gift" },
     links: [
-      { platform: "Allegro Lokalnie", url: "" }
+      { platform: "Allegro Lokalnie", url: "https://allegrolokalnie.pl/oferta/sniezynki-ozdoby-choinkowe-3d-z-imieniem-6-szt-sq2" }
     ]
   }
 ];

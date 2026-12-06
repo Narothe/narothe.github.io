@@ -42,8 +42,15 @@
     return '<svg viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<rect width="200" height="170" fill="hsl(' + hue + ',25%,12%)"/>' + layers + '</svg>';
   }
+  /* plik w danych: "ścieżka" albo { src: "ciemny", light: "jasny" } - wersja jasna pokazuje się w jasnym motywie */
+  function pic(x) { return typeof x === "string" ? { d: x } : { d: x.src, l: x.light }; }
+  function themed(p) { return p.l && resolvedTheme() === "light" ? p.l : p.d; }
+  function imgTag(p, alt, extra) {
+    return '<img src="' + esc(themed(p)) + '"' + (p.l ? ' data-dark="' + esc(p.d) + '" data-light="' + esc(p.l) + '"' : "") +
+      ' alt="' + esc(alt) + '"' + (extra || "") + ">";
+  }
   function art(item, alt) {
-    if (item.image) return '<img src="' + esc(item.image) + '" alt="' + esc(alt) + '" loading="lazy">';
+    if (item.image) return imgTag(pic(item.image), alt, ' loading="lazy"');
     return placeholder(item.hue || 210);
   }
 
@@ -77,6 +84,8 @@
     var cats = ["all"];
     window.PROJECTS.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
     var box = $("#filters"); box.innerHTML = "";
+    /* przy jednej kategorii filtr nic nie daje, więc go chowamy */
+    box.style.display = cats.length < 3 ? "none" : "";
     cats.forEach(function (c) {
       var b = el("button", "chip" + (c === activeFilter ? " active" : ""),
         esc(c === "all" ? t("filter.all") : t("cat." + c)));
@@ -101,17 +110,26 @@
       });
   }
 
+  function buyLinks(p) {
+    return (p.links || []).map(function (l) {
+      return l.url
+        ? '<a class="btn btn-small" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("shop.buy")) + " " + esc(l.platform) + "</a>"
+        : '<span class="btn btn-small btn-disabled" aria-disabled="true">' + esc(l.platform) + " · " + esc(t("shop.soon")) + "</span>";
+    }).join("");
+  }
+
   function renderProducts() {
     var g = $("#productsGrid"); g.innerHTML = "";
     window.PRODUCTS.forEach(function (p) {
-      var links = p.links.map(function (l) {
-        return l.url
-          ? '<a class="btn btn-small" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("shop.buy")) + " " + esc(l.platform) + "</a>"
-          : '<span class="btn btn-small btn-disabled" aria-disabled="true">' + esc(l.platform) + " · " + esc(t("shop.soon")) + "</span>";
-      }).join("");
+      /* produkt z galerią: kliknięcie zdjęcia otwiera okno ze zdjęciami, opisem i przyciskami kupna */
+      var more = !!(p.gallery && p.gallery.length);
+      var artHtml = more
+        ? '<button type="button" class="tile-art tile-art-btn" aria-label="' + esc(t("shop.photos") + ": " + tx(p.title)) + '">' + art(p, tx(p.title)) + "</button>"
+        : '<div class="tile-art">' + art(p, tx(p.title)) + "</div>";
       var c = el("article", "tile product",
-        '<div class="tile-art">' + art(p, tx(p.title)) + "</div>" +
-        '<div class="tile-body"><h3>' + esc(tx(p.title)) + '</h3><p class="price">' + esc(p.price) + '</p><div class="buy">' + links + "</div></div>");
+        artHtml +
+        '<div class="tile-body"><h3>' + esc(tx(p.title)) + '</h3><p class="price">' + esc(p.price) + '</p><div class="buy">' + buyLinks(p) + "</div></div>");
+      if (more) c.querySelector(".tile-art-btn").onclick = function () { openModal(p); };
       g.appendChild(c);
     });
   }
@@ -157,10 +175,11 @@
     $("#modalTitle").textContent = tx(p.title);
     $("#modalDesc").textContent = tx(p.desc);
     $("#modalSpecs").innerHTML = [
-      ["spec.material", p.material], ["spec.time", p.time], ["spec.use", tx(p.use)]
+      ["spec.price", p.price], ["spec.material", p.material], ["spec.time", p.time], ["spec.use", tx(p.use)]
     ].filter(function (s) { return s[1]; })
       .map(function (s) { return "<li><span>" + esc(t(s[0])) + "</span>" + esc(s[1]) + "</li>"; })
       .join("");
+    $("#modalBuy").innerHTML = buyLinks(p);
     modal.hidden = false;
     document.body.classList.add("no-scroll");
     $("#modalClose").focus();
@@ -168,13 +187,12 @@
   /* duży podgląd (animacja lub zdjęcie) + miniatury, gdy projekt ma ich więcej */
   function renderMedia(p) {
     var box = $("#modalArt"), title = tx(p.title);
-    var items = [];
-    if (p.video) items.push({ video: p.video, thumb: p.image });
-    if (p.image) items.push({ src: p.image, thumb: p.image });
-    /* element galerii: "ścieżka" albo { src: "ścieżka", label: { pl: "...", en: "..." } } */
+    var items = [], cur = 0;
+    if (p.video) items.push({ video: pic(p.video), thumb: p.image ? pic(p.image) : { d: "" } });
+    if (p.image) items.push({ src: pic(p.image), thumb: pic(p.image) });
+    /* element galerii: "ścieżka" albo { src: "ścieżka", light: "jasna wersja", label: { pl: "...", en: "..." } } */
     (p.gallery || []).forEach(function (g) {
-      var src = g.src || g;
-      items.push({ src: src, thumb: src, label: tx(g.label) });
+      items.push({ src: pic(g), thumb: pic(g), label: tx(g.label) });
     });
     if (!items.length) { box.innerHTML = placeholder(p.hue || 210); return; }
 
@@ -182,26 +200,29 @@
     var stage = el("div", "stage"), strip = el("div", "thumbs");
     box.appendChild(stage);
     function show(i) {
+      cur = i;
       var m = items[i];
       if (m.video) {
         var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        stage.innerHTML = '<video src="' + esc(m.video) + '" poster="' + esc(m.thumb) + '" loop muted playsinline' +
+        stage.innerHTML = '<video src="' + esc(themed(m.video)) + '" poster="' + esc(themed(m.thumb)) + '" loop muted playsinline' +
           (still ? " controls" : " autoplay") + ' aria-label="' + esc(title) + '"></video>';
         var v = stage.firstChild;
         v.muted = true;
         /* bez paska odtwarzacza, żeby nie zasłaniał osi i podpisu; kliknięcie = pauza / start */
         if (!still) v.onclick = function () { if (v.paused) v.play(); else v.pause(); };
       } else {
-        stage.innerHTML = '<img src="' + esc(m.src) + '" alt="' + esc(m.label ? title + " – " + m.label : title) + '">' +
+        stage.innerHTML = imgTag(m.src, m.label ? title + " - " + m.label : title) +
           (m.label ? '<span class="badge">' + esc(m.label) + "</span>" : "");
       }
       Array.prototype.forEach.call(strip.children, function (b, n) { b.setAttribute("aria-pressed", n === i); });
     }
+    /* po zmianie motywu odświeża duży podgląd (miniatury podmienia syncImages) */
+    refreshModal = function () { show(cur); };
     if (items.length > 1) {
       items.forEach(function (m, i) {
-        var b = el("button", "thumb" + (m.video ? " is-video" : ""), '<img src="' + esc(m.thumb) + '" alt="">');
+        var b = el("button", "thumb" + (m.video ? " is-video" : ""), imgTag(m.thumb, ""));
         b.type = "button";
-        b.setAttribute("aria-label", title + " " + (i + 1) + "/" + items.length + (m.label ? " – " + m.label : ""));
+        b.setAttribute("aria-label", title + " " + (i + 1) + "/" + items.length + (m.label ? " - " + m.label : ""));
         if (m.label) b.title = m.label;
         b.onclick = function () { show(i); };
         strip.appendChild(b);
@@ -210,7 +231,9 @@
     }
     show(0);
   }
+  var refreshModal = null;
   function closeModal() {
+    refreshModal = null;
     $("#modalArt").innerHTML = "";      /* zatrzymuje odtwarzanie filmu */
     modal.hidden = true;
     document.body.classList.remove("no-scroll");
@@ -236,7 +259,18 @@
     var s = root.getAttribute("data-theme");
     return s || (mq.matches ? "dark" : "light");
   }
-  function syncTheme() { root.setAttribute("data-resolved", resolvedTheme()); }
+  var shownTheme = resolvedTheme();
+  function syncTheme() {
+    var th = resolvedTheme();
+    root.setAttribute("data-resolved", th);
+    if (th === shownTheme) return;
+    shownTheme = th;
+    /* zdjęcia mające wersję jasną: jasne w jasnym motywie, ciemne w ciemnym */
+    document.querySelectorAll("img[data-light]").forEach(function (im) {
+      im.src = th === "light" ? im.getAttribute("data-light") : im.getAttribute("data-dark");
+    });
+    if (refreshModal) refreshModal();
+  }
   $("#themeToggle").onclick = function () {
     var next = resolvedTheme() === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
@@ -269,7 +303,7 @@
         })
         .catch(function () { status.textContent = t("quote.fail") + CFG.email; status.classList.add("error"); });
     } else {
-      location.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Wycena / Quote – Narothe 3D Labs") +
+      location.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Wycena / Quote - Narothe 3D Labs") +
         "&body=" + encodeURIComponent(body);
       status.textContent = t("quote.mailto") + CFG.email; status.classList.add("ok");
     }

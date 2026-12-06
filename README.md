@@ -1,6 +1,6 @@
 # Narothe 3D Labs
 
-Statyczna strona (HTML/CSS/JS) – wizytówka, portfolio i "sklep" z odnośnikami do Allegro Lokalnie / OLX / Vinted. Działa na GitHub Pages, bez serwera.
+Statyczna strona (HTML/CSS/JS) - wizytówka, portfolio i "sklep" z odnośnikami do Allegro Lokalnie / OLX / Vinted. Działa na GitHub Pages, bez serwera.
 
 ## Gdzie co zmienić
 | Co | Plik |
@@ -21,7 +21,7 @@ python -m http.server 8000
 Potem otwórz http://localhost:8000
 
 ## Publikacja (GitHub Pages)
-Repozytorium nazwane `narothe.github.io` (konto `Narothe`) daje adres **https://narothe.github.io** bez dopisku. Pages włączasz w: Settings → Pages → Source: *Deploy from a branch* → branch `main`, folder `/ (root)`. Własną domenę możesz podpiąć później w tych samych ustawieniach (pole *Custom domain*) – strona używa ścieżek względnych, więc zadziała pod każdym adresem.
+Repozytorium nazwane `narothe.github.io` (konto `Narothe`) daje adres **https://narothe.github.io** bez dopisku. Pages włączasz w: Settings → Pages → Source: *Deploy from a branch* → branch `main`, folder `/ (root)`. Własną domenę możesz podpiąć później w tych samych ustawieniach (pole *Custom domain*) - strona używa ścieżek względnych, więc zadziała pod każdym adresem.
 
 ## Formularz wyceny
 Domyślnie otwiera program pocztowy (mailto). Aby wysyłał zapytania bez tego, ustaw `formAction` w `js/config.js` (np. Formspree / Web3Forms).
