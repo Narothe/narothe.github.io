@@ -322,12 +322,21 @@
       "\nIlość/Qty: " + d.get("qty") + "\n\n" + d.get("message");
 
     if (CFG.formAction) {
+      var cap = form.querySelector("textarea[name='h-captcha-response']");
+      if (cap && !cap.value) { status.textContent = t("quote.captcha"); status.classList.add("error"); return; }
+      if (CFG.accessKey) d.append("access_key", CFG.accessKey);
+      d.append("subject", "Wycena / Quote - Narothe 3D Labs");
+      d.append("from_name", "Narothe 3D Labs - formularz");
+      d.append("replyto", String(d.get("email")).trim());
+      var btn = form.querySelector("button[type=submit]"); btn.disabled = true;
       fetch(CFG.formAction, { method: "POST", headers: { Accept: "application/json" }, body: d })
-        .then(function (r) {
-          if (!r.ok) throw new Error();
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.success === false) throw new Error(); }); })
+        .then(function () {
           status.textContent = t("quote.ok"); status.classList.add("ok"); form.reset();
+          if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (x) {}
         })
-        .catch(function () { status.textContent = t("quote.fail") + CFG.email; status.classList.add("error"); });
+        .catch(function () { status.textContent = t("quote.fail") + CFG.email; status.classList.add("error"); })
+        .then(function () { btn.disabled = false; });
     } else {
       location.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Wycena / Quote - Narothe 3D Labs") +
         "&body=" + encodeURIComponent(body);
@@ -346,6 +355,7 @@
     renderAll();
     if (!modal.hidden) closeModal();
   }
+  $("#captcha").setAttribute("data-theme", resolvedTheme());
   $("#year").textContent = new Date().getFullYear();
   renderAll();
 })();
