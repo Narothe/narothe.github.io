@@ -182,6 +182,7 @@ p { margin: 0 0 1em; }
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   overflow: hidden; text-align: left; color: inherit; font: inherit; padding: 0; cursor: pointer;
   transition: border-color .2s, transform .2s;
+  display: flex; flex-direction: column; justify-content: flex-start;   /* <button> centruje zawartość pionowo - wymuszamy start od góry */
 }
 .product { cursor: default; }
 .tile:hover { border-color: var(--accent); transform: translateY(-3px); }
