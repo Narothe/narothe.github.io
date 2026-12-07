@@ -162,9 +162,10 @@
     langs.forEach(function (l) {
       var b = el("button", l === lang ? "active" : "", esc(I18N[l]._name));
       b.type = "button";
-      b.onclick = function () { setLang(l); };
       box.appendChild(b);
     });
+    /* klik w dowolne miejsce przełącznika (też w obramowanie) zmienia język na kolejny */
+    box.onclick = function () { setLang(langs[(langs.indexOf(lang) + 1) % langs.length]); };
   }
 
   /* ---------- modal ---------- */
@@ -197,8 +198,8 @@
     if (!items.length) { box.innerHTML = placeholder(p.hue || 210); return; }
 
     box.innerHTML = "";
-    var stage = el("div", "stage"), strip = el("div", "thumbs");
-    box.appendChild(stage);
+    var wrap = el("div", "stage-wrap"), stage = el("div", "stage"), strip = el("div", "thumbs");
+    wrap.appendChild(stage); box.appendChild(wrap);
     function show(i) {
       cur = i;
       var m = items[i];
@@ -214,8 +215,12 @@
         stage.innerHTML = imgTag(m.src, m.label ? title + " - " + m.label : title) +
           (m.label ? '<span class="badge">' + esc(m.label) + "</span>" : "");
       }
-      Array.prototype.forEach.call(strip.children, function (b, n) { b.setAttribute("aria-pressed", n === i); });
+      Array.prototype.forEach.call(strip.children, function (b, n) {
+        b.setAttribute("aria-pressed", n === i);
+        if (n === i && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+      });
     }
+    function step(d) { show((cur + d + items.length) % items.length); }
     /* po zmianie motywu odświeża duży podgląd (miniatury podmienia syncImages) */
     refreshModal = function () { show(cur); };
     if (items.length > 1) {
@@ -228,12 +233,28 @@
         strip.appendChild(b);
       });
       box.appendChild(strip);
+      [["prev", "M15.5 5l-7 7 7 7", -1, "gallery.prev"], ["next", "M8.5 5l7 7-7 7", 1, "gallery.next"]].forEach(function (a) {
+        var b = el("button", "gallery-nav " + a[0],
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + a[1] + '"/></svg>');
+        b.type = "button"; b.setAttribute("aria-label", t(a[3]));
+        b.onclick = function () { step(a[2]); };
+        wrap.appendChild(b);
+      });
+      galleryStep = step;
+      /* przesunięcie palcem w lewo / prawo */
+      var x0 = null;
+      wrap.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      wrap.addEventListener("touchend", function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      });
     }
     show(0);
   }
-  var refreshModal = null;
+  var refreshModal = null, galleryStep = null;
   function closeModal() {
-    refreshModal = null;
+    refreshModal = null; galleryStep = null;
     $("#modalArt").innerHTML = "";      /* zatrzymuje odtwarzanie filmu */
     modal.hidden = true;
     document.body.classList.remove("no-scroll");
@@ -241,7 +262,12 @@
   }
   $("#modalClose").onclick = closeModal;
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (modal.hidden) return;
+    if (e.key === "Escape") closeModal();
+    else if (galleryStep && e.key === "ArrowLeft") galleryStep(-1);
+    else if (galleryStep && e.key === "ArrowRight") galleryStep(1);
+  });
 
   /* ---------- menu mobilne ---------- */
   var toggle = $("#menuToggle"), nav = $("#nav");

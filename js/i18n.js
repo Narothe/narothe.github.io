@@ -36,6 +36,8 @@ window.I18N = {
     "shop.sub": "Kupisz je na platformach, z których już korzystasz. Kliknij, aby przejść do ogłoszenia.",
     "shop.buy": "Kup na",
     "shop.photos": "Zobacz zdjęcia",
+    "gallery.prev": "Poprzednie zdjęcie",
+    "gallery.next": "Następne zdjęcie",
     "spec.price": "Cena",
     "shop.soon": "Wkrótce",
 
@@ -101,6 +103,8 @@ window.I18N = {
     "shop.sub": "Buy them on the marketplaces you already use. Click to open the listing.",
     "shop.buy": "Buy on",
     "shop.photos": "View photos",
+    "gallery.prev": "Previous image",
+    "gallery.next": "Next image",
     "spec.price": "Price",
     "shop.soon": "Coming soon",
 
